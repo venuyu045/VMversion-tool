@@ -1,0 +1,60 @@
+# Building the modpack
+
+AutoModpack builds each group from two sources, mapped onto the client's game folder:
+
+1. `automodpack/host-modpack/<id>/`: included in full unless matched by `exclude`. Put client-only mods, shaders, resource packs, and custom configs here.
+2. `from-server`: glob rules in `server.toml` that pull files from the server root (`mods/`, `kubejs/`, etc.).
+
+When both sources contain the same path, the `host-modpack/<id>/` copy wins. After changing files or rules, run `/automodpack generate`.
+
+To stream music during downloads, place an `.ogg` file at `automodpack/host-modpack/waiting-music.ogg` and run `/automodpack generate`.
+
+## Example
+
+Default `server.toml` setup:
+
+```toml
+[modpack]
+name = ""
+auto-exclude-server-side-mods = "METADATA"
+exclude = ["**/.*", "**/.*/**", "**/*.{tmp,disabled,bak}"]
+editable = ["options.txt", "config/**"]
+
+[groups.main]
+selection = "REQUIRED"
+from-server = ["mods/*.jar", "kubejs/**", "emotes/*"]
+exclude = ["kubejs/server_scripts/**"]
+```
+
+- `mods/*.jar` pulls server mods into `main` (except AutoModpack itself).
+- `kubejs/server_scripts/**` stays on the server.
+- `options.txt` and `config/**` are marked editable only if they are already in the pack. `editable` does not pull files in.
+- To split server and client mods completely, clear `from-server` and put every client file inside `automodpack/host-modpack/`.
+
+## Dedicated-server jars
+
+`auto-exclude-server-side-mods` (in `[modpack]`, overridable per group) drops dedicated-server jars on a best-effort basis:
+
+- `DISABLED`: ships every jar.
+- `METADATA`: drops Fabric jars with `environment: server` and Forge jars with `displayTest` `IGNORE_SERVER_VERSION`.
+- `PLATFORMS`: applies `METADATA`, then checks Modrinth for remaining universal jars tagged `dedicated_server_only`.
+
+If a server-only jar still ships, add it to `exclude`.
+
+## Editable files and deletions
+
+Player edits to editable files survive updates until the server changes the file. Keep `editable` for configs and options, because using it on a mod jar forces a restart on updates.
+
+To delete a file from clients, remove it from the server or add it to `exclude`. Clients remove their copy on the next update. See [client updates](how-it-works/client-updates#deletions-are-measured).
+
+## What never ships
+
+- AutoModpack's own jar (clients update it directly from Modrinth to match the server).
+- Reserved paths: `saves/`, `screenshots/`, `logs/`, `automodpack/`, and Windows-reserved names.
+- Hidden and temp files matched by default `modpack.exclude` (`**/.*`, `**/*.{tmp,disabled,bak}`).
+
+## Groups and conflicts
+
+Split optional content into separate `[groups.<id>]` blocks, each backed by `automodpack/host-modpack/<id>/`. Use `[categories.<id>]` to group them into UI sections or enforce radio picks (`AT_MOST_ONE`, `EXACTLY_ONE`). See [group settings](configuration/server-config#modpack-categories-and-groups).
+
+Two groups can ship different files at the same path only if they cannot be selected together: inside an exclusive category, declared in `conflicts`, or on disjoint `compatible-platforms`. Otherwise `/automodpack generate` fails and prints the conflicting path and group IDs.

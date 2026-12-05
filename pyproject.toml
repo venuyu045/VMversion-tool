@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mcpackup"
+version = "1.0.0"
+description = "Minecraft 整合包客户端更新器（美西螈启动器 / Modrinth / CurseForge）"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [{name = "mcpackup"}]
+dependencies = []
+
+[project.scripts]
+mcpackup = "mcpackup.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["mcpackup*"]

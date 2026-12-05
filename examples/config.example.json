@@ -1,0 +1,22 @@
+{
+  "curseforge_api_key": "",
+  "github_token": "",
+  "download_concurrency": 4,
+  "github_api_cache_minutes": 30,
+  "web_port": 8765,
+  "auto_backup": true,
+  "keep_backups": 10,
+  "options_keep": [
+    "key_keyboard",
+    "key_mouse",
+    "soundCategory_master",
+    "soundCategory_music",
+    "soundCategory_blocks",
+    "soundCategory_hostile",
+    "language",
+    "guiScale",
+    "fullscreen",
+    "gamma"
+  ],
+  "options_force": []
+}

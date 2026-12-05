@@ -1,0 +1,12 @@
+{
+  "说明": "这份文件是示例，实际配置保存在 mcpackup 状态目录中。可以在网页「GitHub Mod」页面添加。",
+  "mods": [
+    {
+      "repo": "owner/example-mod",
+      "match": "mods/example-mod-*.jar",
+      "asset_regex": "example-mod-(?P<version>[0-9.]+)\\.jar$",
+      "mc_version_regex": "(?P<mc>1\\.[0-9]+(?:\\.[0-9]+)?)",
+      "prerelease": false
+    }
+  ]
+}
